@@ -1,17 +1,12 @@
 import { HttpStatus } from '@nestjs/common';
+import { Pagination } from './pagination';
 
 export class ApiResponse<T> {
   statusCode: number;
   message?: string;
   data?: T;
   errors?: Record<string, string>;
-  pagination?: {
-    page?: number;
-    size?: number;
-    totalElements?: number;
-    totalPages?: number;
-    last?: boolean;
-  };
+  pagination?: Pagination;
 
   constructor(partial: Partial<ApiResponse<T>>) {
     Object.assign(this, partial);
@@ -51,23 +46,10 @@ export class ApiResponse<T> {
     });
   }
 
-  static paginated<T>(
-    data: T,
-    page: number,
-    size: number,
-    totalElements: number,
-    totalPages: number,
-    last: boolean,
-  ): ApiResponse<T> {
+  static paginated<T>(data: T, pagination: Pagination): ApiResponse<T> {
     return new ApiResponse<T>({
       data,
-      pagination: {
-        page: page,
-        size: size,
-        totalElements: totalElements,
-        totalPages: totalPages,
-        last: last,
-      },
+      pagination,
     });
   }
 }

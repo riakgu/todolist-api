@@ -4,6 +4,7 @@ import { Logger } from 'winston';
 import { TodoRepository } from './todo.repository';
 import { CreateTodoRequest } from './dto';
 import { TodoResponse } from './dto';
+import { Pagination } from '../common/dto/pagination';
 
 @Injectable()
 export class TodoService {
@@ -29,5 +30,19 @@ export class TodoService {
     }
 
     return TodoResponse.fromTodo(todo);
+  }
+
+  async getAll(userId: number, page: number, size: number) {
+    const skip = (page - 1) * size;
+
+    const [todos, total] = await Promise.all([
+      this.todoRepository.getAll(userId, skip, size),
+      this.todoRepository.countByUserId(userId),
+    ]);
+
+    return {
+      data: TodoResponse.fromTodos(todos),
+      pagination: new Pagination(page, size, total),
+    };
   }
 }

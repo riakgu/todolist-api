@@ -40,4 +40,19 @@ export class TodoRepository {
       where: { id, user_id: userId },
     });
   }
+
+  async getAll(userId: number, skip: number, limit: number) {
+    return this.prismaService.todo.findMany({
+      where: { user_id: userId },
+      orderBy: { created_at: 'desc' },
+      skip: skip,
+      take: limit,
+    });
+  }
+
+  async countByUserId(userId: number) {
+    return this.prismaService.todo.count({
+      where: { user_id: userId },
+    });
+  }
 }

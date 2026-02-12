@@ -1,12 +1,14 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -48,5 +50,22 @@ export class TodoController {
     const todo = await this.todoService.getById(jwtAuthRequest.user.userId, id);
 
     return ApiResponse.success(todo, 'Todo retrieved', HttpStatus.OK);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async getAll(
+    @Req() jwtAuthRequest: JwtAuthRequest,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('size', new DefaultValuePipe(10), ParseIntPipe) size: number,
+  ) {
+    const result = await this.todoService.getAll(
+      jwtAuthRequest.user.userId,
+      page,
+      size,
+    );
+
+    return ApiResponse.paginated(result.data, result.pagination);
   }
 }

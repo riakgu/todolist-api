@@ -27,4 +27,8 @@ export class TodoResponse {
   static fromTodo(todo: TodoWithoutUserId) {
     return new TodoResponse(todo);
   }
+
+  static fromTodos(todos: Todo[]) {
+    return todos.map((todo) => new TodoResponse(todo));
+  }
 }
