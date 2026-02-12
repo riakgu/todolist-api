@@ -4,7 +4,6 @@ type TodoWithoutUserId = Omit<Todo, 'user_id'>;
 
 export class TodoResponse {
   id: number;
-  user;
   title: string;
   description?: string | null;
   completed: boolean;

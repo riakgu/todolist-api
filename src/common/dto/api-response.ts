@@ -46,10 +46,15 @@ export class ApiResponse<T> {
     });
   }
 
-  static paginated<T>(data: T, pagination: Pagination): ApiResponse<T> {
+  static paginated<T>(
+    data: T,
+    pagination: Pagination,
+    statusCode: number = HttpStatus.OK,
+  ): ApiResponse<T> {
     return new ApiResponse<T>({
       data,
       pagination,
+      statusCode,
     });
   }
 }

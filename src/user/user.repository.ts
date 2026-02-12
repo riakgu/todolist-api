@@ -30,7 +30,10 @@ export class UserRepository {
     });
   }
 
-  async update(id: number, data: any) {
+  async update(
+    id: number,
+    data: { email?: string; name?: string; password?: string },
+  ) {
     return this.prisma.user.update({
       where: { id },
       data,

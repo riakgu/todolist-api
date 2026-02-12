@@ -20,7 +20,7 @@ export class UserService {
   constructor(
     @Inject(WINSTON_MODULE_PROVIDER) private logger: Logger,
     private userRepository: UserRepository,
-  ) { }
+  ) {}
 
   async getProfile(userId: number): Promise<UserResponse> {
     const user = await this.userRepository.findUserById(userId);
@@ -39,7 +39,7 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
-    const updateData: any = {};
+    const updateData: { email?: string; name?: string } = {};
 
     if (request.name) {
       updateData.name = request.name;
@@ -79,12 +79,9 @@ export class UserService {
       throw new BadRequestException('Current password is incorrect');
     }
 
-    const isSamePassword = await bcrypt.compare(
-      request.newPassword,
-      user.password,
-    );
+    const isSame = await bcrypt.compare(request.newPassword, user.password);
 
-    if (isSamePassword) {
+    if (isSame) {
       throw new BadRequestException(
         'New password must be different from current password',
       );
