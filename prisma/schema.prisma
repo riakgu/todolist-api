@@ -22,5 +22,29 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
+  todos Todo[]
+
   @@map("users")
+}
+
+model Todo {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  description String?   @db.Text
+  completed   Boolean   @default(false)
+  priority    Priority  @default(MEDIUM)
+  due_date    DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  user_id Int
+  user    User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("todos")
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
 }
