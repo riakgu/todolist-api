@@ -55,4 +55,10 @@ export class TodoRepository {
       where: { user_id: userId },
     });
   }
+
+  async delete(id: number, userId: number) {
+    return this.prismaService.todo.delete({
+      where: { id, user_id: userId },
+    });
+  }
 }

@@ -45,4 +45,14 @@ export class TodoService {
       pagination: new Pagination(page, size, total),
     };
   }
+
+  async deleteById(userId: number, id: number) {
+    const todo = await this.todoRepository.getById(id, userId);
+
+    if (!todo) {
+      throw new NotFoundException('Todo not found');
+    }
+
+    await this.todoRepository.delete(id, userId);
+  }
 }

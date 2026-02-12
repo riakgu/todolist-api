@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -67,5 +68,17 @@ export class TodoController {
     );
 
     return ApiResponse.paginated(result.data, result.pagination);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('/:id')
+  @HttpCode(HttpStatus.OK)
+  async delete(
+    @Req() jwtAuthRequest: JwtAuthRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    await this.todoService.deleteById(jwtAuthRequest.user.userId, id);
+
+    return ApiResponse.message('Todo has been deleted');
   }
 }
