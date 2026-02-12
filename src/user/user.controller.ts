@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Patch,
@@ -22,6 +23,15 @@ import { ApiResponse } from '../common/dto/api-response';
 @Controller('/api/users')
 export class UserController {
   constructor(private userService: UserService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('/me')
+  @HttpCode(HttpStatus.OK)
+  async getProfile(@Req() request: JwtAuthRequest) {
+    const user = await this.userService.getProfile(request.user.userId);
+
+    return ApiResponse.success(user, 'Current user', HttpStatus.OK);
+  }
 
   @UseGuards(JwtAuthGuard)
   @Patch('/me')

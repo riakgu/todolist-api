@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -69,14 +68,5 @@ export class AuthController {
     await this.authService.logout(request.user.userId);
 
     return ApiResponse.message('Logged out successfully');
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Get('/me')
-  @HttpCode(HttpStatus.OK)
-  async getMe(@Req() request: JwtAuthRequest) {
-    const user = await this.authService.getMe(request.user.userId);
-
-    return ApiResponse.success(user, 'Auth user', HttpStatus.OK);
   }
 }

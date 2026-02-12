@@ -22,6 +22,16 @@ export class UserService {
     private userRepository: UserRepository,
   ) {}
 
+  async getProfile(userId: number): Promise<UserResponse> {
+    const user = await this.userRepository.findUserById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return UserResponse.fromUser(user);
+  }
+
   async updateProfile(id: number, request: UpdateProfileRequest) {
     const user = await this.userRepository.findUserById(id);
 
