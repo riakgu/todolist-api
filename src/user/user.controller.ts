@@ -8,7 +8,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/pipe/zod-validation.pipe';
-import { type UpdateProfileRequest, UpdateProfileSchema } from './dto';
+import {
+  type UpdateProfileRequest,
+  UpdateProfileSchema,
+  type UpdatePasswordRequest,
+  UpdatePasswordSchema,
+} from './dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UserService } from './user.service';
 import { type JwtAuthRequest } from '../auth/jwt.strategy';
@@ -34,6 +39,26 @@ export class UserController {
     return ApiResponse.success(
       user,
       'User updated successfully.',
+      HttpStatus.OK,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('/me/password')
+  @HttpCode(HttpStatus.OK)
+  async updatePassword(
+    @Req() jwtAuthRequest: JwtAuthRequest,
+    @Body(new ZodValidationPipe(UpdatePasswordSchema))
+    request: UpdatePasswordRequest,
+  ) {
+    const user = await this.userService.updatePassword(
+      jwtAuthRequest.user.userId,
+      request,
+    );
+
+    return ApiResponse.success(
+      user,
+      'Password updated successfully.',
       HttpStatus.OK,
     );
   }

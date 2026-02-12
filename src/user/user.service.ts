@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -7,7 +8,12 @@ import {
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { Logger } from 'winston';
 import { UserRepository } from './user.repository';
-import { type UpdateProfileRequest, UserResponse } from './dto';
+import {
+  type UpdateProfileRequest,
+  UserResponse,
+  type UpdatePasswordRequest,
+} from './dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
@@ -46,6 +52,36 @@ export class UserService {
     const updatedUser = await this.userRepository.update(user.id, updateData);
 
     this.logger.debug(`Updated profile with id ${id}`);
+
+    return UserResponse.fromUser(updatedUser);
+  }
+
+  async updatePassword(id: number, request: UpdatePasswordRequest) {
+    const user = await this.userRepository.findUserById(id);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (await bcrypt.compare(request.newPassword, user.password)) {
+      return UserResponse.fromUser(user);
+    }
+
+    const match = await bcrypt.compare(request.oldPassword, user.password);
+
+    if (!match) {
+      throw new BadRequestException('Password not match');
+    }
+
+    const updateData: any = {};
+
+    const passwordHashed = await bcrypt.hash(request.newPassword, 10);
+
+    updateData.password = passwordHashed;
+
+    const updatedUser = await this.userRepository.update(user.id, updateData);
+
+    this.logger.debug(`Updated password with id ${id}`);
 
     return UserResponse.fromUser(updatedUser);
   }
