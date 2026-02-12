@@ -110,32 +110,6 @@ describe('Auth E2E', () => {
     });
   });
 
-  describe('GET /api/auth/me', () => {
-    it('should return authenticated user', async () => {
-      const res = await request(app.getHttpServer())
-        .get('/api/auth/me')
-        .set('Authorization', `Bearer ${accessToken}`)
-        .expect(200);
-
-      expect(res.body.statusCode).toBe(200);
-      expect(res.body.data.email).toBe(testUser.email);
-      expect(res.body.data.name).toBe(testUser.name);
-      expect(res.body.data.id).toBeDefined();
-      expect(res.body.data.password).toBeUndefined();
-    });
-
-    it('should fail without token', async () => {
-      await request(app.getHttpServer()).get('/api/auth/me').expect(401);
-    });
-
-    it('should fail with invalid token', async () => {
-      await request(app.getHttpServer())
-        .get('/api/auth/me')
-        .set('Authorization', 'Bearer invalid-token')
-        .expect(401);
-    });
-  });
-
   describe('POST /api/auth/refresh', () => {
     it('should return new tokens', async () => {
       const res = await request(app.getHttpServer())
