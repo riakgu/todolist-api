@@ -34,4 +34,10 @@ export class TodoRepository {
       },
     });
   }
+
+  async getById(id: number, userId: number) {
+    return this.prismaService.todo.findUnique({
+      where: { id, user_id: userId },
+    });
+  }
 }

@@ -1,8 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
   Post,
   Req,
   UseGuards,
@@ -33,5 +36,17 @@ export class TodoController {
     );
 
     return ApiResponse.success(todo, 'Todo created', HttpStatus.CREATED);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('/:id')
+  @HttpCode(HttpStatus.OK)
+  async getById(
+    @Req() jwtAuthRequest: JwtAuthRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ApiResponse<TodoResponse>> {
+    const todo = await this.todoService.getById(jwtAuthRequest.user.userId, id);
+
+    return ApiResponse.success(todo, 'Todo retrieved', HttpStatus.OK);
   }
 }
