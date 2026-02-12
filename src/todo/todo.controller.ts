@@ -66,11 +66,19 @@ export class TodoController {
     @Req() jwtAuthRequest: JwtAuthRequest,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('size', new DefaultValuePipe(10), ParseIntPipe) size: number,
+    @Query('search') search?: string,
+    @Query('completed') completed?: string,
+    @Query('priority') priority?: string,
   ) {
     const result = await this.todoService.getAll(
       jwtAuthRequest.user.userId,
       page,
       size,
+      {
+        search,
+        completed: completed !== undefined ? completed === 'true' : undefined,
+        priority: priority?.toUpperCase(),
+      },
     );
 
     return ApiResponse.paginated(result.data, result.pagination);

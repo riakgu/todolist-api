@@ -31,12 +31,17 @@ export class TodoService {
     return TodoResponse.fromTodo(todo);
   }
 
-  async getAll(userId: number, page: number, size: number) {
+  async getAll(
+    userId: number,
+    page: number,
+    size: number,
+    filters?: { search?: string; completed?: boolean; priority?: string },
+  ) {
     const skip = (page - 1) * size;
 
     const [todos, total] = await Promise.all([
-      this.todoRepository.getAll(userId, skip, size),
-      this.todoRepository.countByUserId(userId),
+      this.todoRepository.getAll(userId, skip, size, filters),
+      this.todoRepository.countByUserId(userId, filters),
     ]);
 
     return {

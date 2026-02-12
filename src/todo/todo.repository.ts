@@ -41,18 +41,47 @@ export class TodoRepository {
     });
   }
 
-  async getAll(userId: number, skip: number, limit: number) {
+  private buildWhereClause(
+    userId: number,
+    filters?: { search?: string; completed?: boolean; priority?: string },
+  ) {
+    const where: Record<string, any> = { user_id: userId };
+
+    if (filters?.search) {
+      where.title = { contains: filters.search, mode: 'insensitive' };
+    }
+
+    if (filters?.completed !== undefined) {
+      where.completed = filters.completed;
+    }
+
+    if (filters?.priority) {
+      where.priority = filters.priority as Priority;
+    }
+
+    return where;
+  }
+
+  async getAll(
+    userId: number,
+    skip: number,
+    limit: number,
+    filters?: { search?: string; completed?: boolean; priority?: string },
+  ) {
     return this.prismaService.todo.findMany({
-      where: { user_id: userId },
+      where: this.buildWhereClause(userId, filters),
       orderBy: { created_at: 'desc' },
       skip: skip,
       take: limit,
     });
   }
 
-  async countByUserId(userId: number) {
+  async countByUserId(
+    userId: number,
+    filters?: { search?: string; completed?: boolean; priority?: string },
+  ) {
     return this.prismaService.todo.count({
-      where: { user_id: userId },
+      where: this.buildWhereClause(userId, filters),
     });
   }
 
@@ -66,7 +95,7 @@ export class TodoRepository {
     id: number,
     userId: number,
     data: {
-      title: string;
+      title?: string;
       description?: string;
       completed?: boolean;
       priority?: Priority;

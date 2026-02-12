@@ -175,6 +175,62 @@ describe('Todo E2E', () => {
     it('should fail without token', async () => {
       await request(app.getHttpServer()).get('/api/todos').expect(401);
     });
+
+    it('should filter by search query', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/todos?search=first')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+      res.body.data.forEach((todo: any) => {
+        expect(todo.title.toLowerCase()).toContain('first');
+      });
+    });
+
+    it('should return empty for non-matching search', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/todos?search=nonexistenttodo')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      expect(res.body.data).toEqual([]);
+    });
+
+    it('should filter by completed status', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/todos?completed=true')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      res.body.data.forEach((todo: any) => {
+        expect(todo.completed).toBe(true);
+      });
+    });
+
+    it('should filter by priority', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/todos?priority=HIGH')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      res.body.data.forEach((todo: any) => {
+        expect(todo.priority).toBe('HIGH');
+      });
+    });
+
+    it('should combine search and filters', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/todos?search=full&priority=HIGH&completed=true')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200);
+
+      res.body.data.forEach((todo: any) => {
+        expect(todo.title.toLowerCase()).toContain('full');
+        expect(todo.priority).toBe('HIGH');
+        expect(todo.completed).toBe(true);
+      });
+    });
   });
 
   describe('PUT /api/todos/:id', () => {
