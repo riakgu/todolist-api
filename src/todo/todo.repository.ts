@@ -61,4 +61,21 @@ export class TodoRepository {
       where: { id, user_id: userId },
     });
   }
+
+  async update(
+    id: number,
+    userId: number,
+    data: {
+      title: string;
+      description?: string;
+      completed?: boolean;
+      priority?: Priority;
+      due_date?: Date;
+    },
+  ) {
+    return this.prismaService.todo.update({
+      where: { id, user_id: userId },
+      data,
+    });
+  }
 }

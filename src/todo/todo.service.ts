@@ -2,8 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { Logger } from 'winston';
 import { TodoRepository } from './todo.repository';
-import { CreateTodoRequest } from './dto';
-import { TodoResponse } from './dto';
+import { CreateTodoRequest, UpdateTodoRequest, TodoResponse } from './dto';
 import { Pagination } from '../common/dto/pagination';
 
 @Injectable()
@@ -54,5 +53,17 @@ export class TodoService {
     }
 
     await this.todoRepository.delete(id, userId);
+  }
+
+  async updateById(userId: number, id: number, request: UpdateTodoRequest) {
+    let todo = await this.todoRepository.getById(id, userId);
+
+    if (!todo) {
+      throw new NotFoundException('Todo not found');
+    }
+
+    todo = await this.todoRepository.update(todo.id, todo.user_id, request);
+
+    return TodoResponse.fromTodo(todo);
   }
 }

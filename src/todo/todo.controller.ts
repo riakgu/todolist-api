@@ -9,6 +9,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -17,8 +18,13 @@ import { TodoService } from './todo.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipe/zod-validation.pipe';
 import { ApiResponse } from '../common/dto/api-response';
-import { TodoResponse } from './dto';
-import { type CreateTodoRequest, CreateTodoSchema } from './dto';
+import {
+  type CreateTodoRequest,
+  type UpdateTodoRequest,
+  CreateTodoSchema,
+  UpdateTodoSchema,
+  TodoResponse,
+} from './dto';
 import { type JwtAuthRequest } from '../auth/jwt.strategy';
 
 @Controller('/api/todos')
@@ -80,5 +86,23 @@ export class TodoController {
     await this.todoService.deleteById(jwtAuthRequest.user.userId, id);
 
     return ApiResponse.message('Todo has been deleted');
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put('/:id')
+  @HttpCode(HttpStatus.OK)
+  async update(
+    @Req() jwtAuthRequest: JwtAuthRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateTodoSchema))
+    request: UpdateTodoRequest,
+  ) {
+    const todo = await this.todoService.updateById(
+      jwtAuthRequest.user.userId,
+      id,
+      request,
+    );
+
+    return ApiResponse.success(todo, 'Todo updated', HttpStatus.OK);
   }
 }
