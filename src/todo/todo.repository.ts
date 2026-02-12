@@ -1,0 +1,37 @@
+import { PrismaService } from '../common/service/prisma.service';
+import { Injectable } from '@nestjs/common';
+import { Priority } from '../../prisma/generated/enums';
+
+@Injectable()
+export class TodoRepository {
+  constructor(private readonly prismaService: PrismaService) {}
+
+  async save(
+    userId: number,
+    data: {
+      title: string;
+      description?: string;
+      completed?: boolean;
+      priority?: Priority;
+      due_date?: Date;
+    },
+  ) {
+    return this.prismaService.todo.create({
+      data: {
+        ...data,
+        user_id: userId,
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        completed: true,
+        priority: true,
+        due_date: true,
+        created_at: true,
+        updated_at: true,
+        user_id: false,
+      },
+    });
+  }
+}
