@@ -20,7 +20,7 @@ export class UserService {
   constructor(
     @Inject(WINSTON_MODULE_PROVIDER) private logger: Logger,
     private userRepository: UserRepository,
-  ) {}
+  ) { }
 
   async getProfile(userId: number): Promise<UserResponse> {
     const user = await this.userRepository.findUserById(userId);
@@ -61,7 +61,7 @@ export class UserService {
 
     const updatedUser = await this.userRepository.update(user.id, updateData);
 
-    this.logger.debug(`Updated profile with id ${id}`);
+    this.logger.info(`Updated profile with id ${id}`);
 
     return UserResponse.fromUser(updatedUser);
   }
@@ -73,25 +73,30 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
-    if (await bcrypt.compare(request.newPassword, user.password)) {
-      return UserResponse.fromUser(user);
-    }
-
     const match = await bcrypt.compare(request.oldPassword, user.password);
 
     if (!match) {
-      throw new BadRequestException('Password not match');
+      throw new BadRequestException('Current password is incorrect');
     }
 
-    const updateData: any = {};
+    const isSamePassword = await bcrypt.compare(
+      request.newPassword,
+      user.password,
+    );
+
+    if (isSamePassword) {
+      throw new BadRequestException(
+        'New password must be different from current password',
+      );
+    }
 
     const passwordHashed = await bcrypt.hash(request.newPassword, 10);
 
-    updateData.password = passwordHashed;
+    const updateData = { password: passwordHashed };
 
     const updatedUser = await this.userRepository.update(user.id, updateData);
 
-    this.logger.debug(`Updated password with id ${id}`);
+    this.logger.info(`Updated password with id ${id}`);
 
     return UserResponse.fromUser(updatedUser);
   }
